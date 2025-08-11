@@ -275,6 +275,7 @@ body {
     margin-bottom: 2rem;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
 }
 
 .filter-select {
@@ -293,6 +294,35 @@ body {
     outline: none;
     border-color: var(--gsu-cool-blue);
     box-shadow: 0 0 0 2px rgba(0, 113, 206, 0.1);
+}
+
+.reset-btn {
+    padding: 0.75rem 1.5rem;
+    background: var(--gsu-cool-gray);
+    color: var(--gsu-white);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.reset-btn:hover {
+    background: var(--gsu-blue);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 57, 166, 0.2);
+}
+
+.result-count {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: var(--gsu-cool-gray);
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 /* Stats */
@@ -429,14 +459,55 @@ body {
 .footer {
     background: var(--gsu-blue);
     color: var(--gsu-white);
-    text-align: center;
     padding: 3rem 0;
     margin-top: 4rem;
 }
 
-.footer p {
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.footer-info {
+    text-align: left;
+}
+
+.footer-info p {
     font-weight: 300;
     opacity: 0.9;
+    margin-bottom: 0.5rem;
+}
+
+.footer-info p:last-child {
+    margin-bottom: 0;
+}
+
+.footer-links {
+    text-align: right;
+}
+
+.footer-analysis-link {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--gsu-white);
+    text-decoration: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+}
+
+.footer-analysis-link:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 /* Responsive */
@@ -468,12 +539,32 @@ body {
         max-width: 300px;
     }
     
+    .reset-btn {
+        width: 100%;
+        max-width: 300px;
+        margin-top: 0.5rem;
+    }
+    
     .stats {
         padding: 1.5rem;
     }
     
     .syllabus-card {
         padding: 1.5rem;
+    }
+    
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .footer-info {
+        text-align: center;
+    }
+    
+    .footer-links {
+        text-align: center;
     }
 }
 
@@ -508,9 +599,9 @@ body {
             f.write(css_content)
     
     def generate_js(self):
-        """Generate JavaScript for search and filtering"""
+        """Generate JavaScript for search and filtering with state management"""
         js_content = """
-// GSU Syllabi Site JavaScript
+// GSU Syllabi Site JavaScript with State Management
 console.log('Script loading...');
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -527,12 +618,14 @@ function initializeSite() {
         const searchBox = document.getElementById('searchBox');
         const syllabiGrid = document.getElementById('syllabiGrid');
         const filterSelects = document.querySelectorAll('.filter-select');
+        const resetButton = document.getElementById('resetFilters');
         const syllabiData = window.syllabiData || [];
         
         console.log('Initializing site with:', {
             searchBox: !!searchBox,
             syllabiGrid: !!syllabiGrid,
             filterSelects: filterSelects.length,
+            resetButton: !!resetButton,
             syllabiData: syllabiData.length
         });
         
@@ -543,9 +636,65 @@ function initializeSite() {
         
         let filteredData = [...syllabiData];
         
-        // Search functionality (excluding instructor names)
+        // State management
+        const state = {
+            search: '',
+            filters: {
+                term: '',
+                department: '',
+                college: ''
+            }
+        };
+        
+        // URL state management
+        function updateURL() {
+            const params = new URLSearchParams();
+            
+            if (state.search) {
+                params.set('search', state.search);
+            }
+            
+            Object.entries(state.filters).forEach(([key, value]) => {
+                if (value) {
+                    params.set(key, value);
+                }
+            });
+            
+            const newURL = params.toString() ? 
+                `${window.location.pathname}?${params.toString()}` : 
+                window.location.pathname;
+            
+            window.history.replaceState(state, '', newURL);
+        }
+        
+        function loadStateFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            
+            // Load search term
+            const searchTerm = params.get('search') || '';
+            state.search = searchTerm;
+            if (searchBox) {
+                searchBox.value = searchTerm;
+            }
+            
+            // Load filters
+            const filterKeys = ['term', 'department', 'college'];
+            filterKeys.forEach(key => {
+                const value = params.get(key) || '';
+                state.filters[key] = value;
+                
+                // Update select elements
+                const select = document.querySelector(`select[name="${key}"]`);
+                if (select) {
+                    select.value = value;
+                }
+            });
+        }
+        
+        // Search functionality
         function performSearch() {
             const searchTerm = searchBox.value.toLowerCase();
+            state.search = searchTerm;
             
             filteredData = syllabiData.filter(syllabus => {
                 const searchableText = [
@@ -553,6 +702,7 @@ function initializeSite() {
                     syllabus.course.departmentName,
                     syllabus.course.collegeName,
                     syllabus.course.termName,
+                    syllabus.instructor.fullName,
                     `${syllabus.course.subjectCode} ${syllabus.course.courseNumber}`
                 ].join(' ').toLowerCase();
                 
@@ -560,6 +710,7 @@ function initializeSite() {
             });
             
             applyFilters();
+            updateURL();
         }
         
         // Filter functionality
@@ -568,31 +719,73 @@ function initializeSite() {
             filterSelects.forEach(select => {
                 if (select.value) {
                     filters[select.name] = select.value;
+                    state.filters[select.name] = select.value;
+                } else {
+                    state.filters[select.name] = '';
                 }
             });
             
             let result = filteredData;
             
-                            Object.keys(filters).forEach(filterKey => {
-                    result = result.filter(syllabus => {
-                        switch(filterKey) {
-                            case 'term':
-                                return syllabus.course.termCode === filters[filterKey];
-                            case 'department':
-                                return syllabus.course.departmentCode === filters[filterKey];
-                            case 'college':
-                                return syllabus.course.collegeCode === filters[filterKey];
-                            default:
-                                return true;
-                        }
-                    });
+            Object.keys(filters).forEach(filterKey => {
+                result = result.filter(syllabus => {
+                    switch(filterKey) {
+                        case 'term':
+                            return syllabus.course.termCode === filters[filterKey];
+                        case 'department':
+                            return syllabus.course.departmentCode === filters[filterKey];
+                        case 'college':
+                            return syllabus.course.collegeCode === filters[filterKey];
+                        default:
+                            return true;
+                    }
                 });
+            });
             
             renderSyllabi(result);
+            updateURL();
         }
         
-        // Render syllabi
+        // Reset filters
+        function resetFilters() {
+            // Clear search
+            if (searchBox) {
+                searchBox.value = '';
+                state.search = '';
+            }
+            
+            // Clear all filter selects
+            filterSelects.forEach(select => {
+                select.value = '';
+                state.filters[select.name] = '';
+            });
+            
+            // Reset data and render
+            filteredData = [...syllabiData];
+            renderSyllabi(syllabiData);
+            updateURL();
+            
+            // Focus on search box
+            if (searchBox) {
+                searchBox.focus();
+            }
+        }
+        
+        // Render syllabi with result count
         function renderSyllabi(syllabi) {
+            const resultCount = syllabi.length;
+            const totalCount = syllabiData.length;
+            
+            // Update result count display
+            const resultCountElement = document.getElementById('resultCount');
+            if (resultCountElement) {
+                if (resultCount === totalCount) {
+                    resultCountElement.textContent = `Showing all ${totalCount} syllabi`;
+                } else {
+                    resultCountElement.textContent = `Showing ${resultCount} of ${totalCount} syllabi`;
+                }
+            }
+            
             if (syllabi.length === 0) {
                 syllabiGrid.innerHTML = '<div class="no-results">No syllabi found matching your criteria.</div>';
                 return;
@@ -632,9 +825,26 @@ function initializeSite() {
         });
         console.log('Filter event listeners added');
         
+        if (resetButton) {
+            resetButton.addEventListener('click', resetFilters);
+            console.log('Reset button event listener added');
+        }
+        
+        // Load initial state from URL
+        loadStateFromURL();
+        
         // Initial render
         console.log('Rendering initial syllabi');
-        renderSyllabi(syllabiData);
+        if (state.search || Object.values(state.filters).some(v => v)) {
+            // Apply current state
+            if (state.search) {
+                performSearch();
+            } else {
+                applyFilters();
+            }
+        } else {
+            renderSyllabi(syllabiData);
+        }
         
         console.log('Site initialization complete');
         
@@ -721,6 +931,12 @@ function initializeSite() {
                 <option value="">All Colleges</option>
                 {college_options}
             </select>
+            
+            <button id="resetFilters" class="reset-btn">Reset Filters</button>
+        </div>
+        
+        <div id="resultCount" class="result-count">
+            Showing all {len(self.syllabi_data)} syllabi
         </div>
         
         <div id="syllabiGrid" class="syllabi-grid">
@@ -730,8 +946,15 @@ function initializeSite() {
     
     <footer class="footer">
         <div class="container">
-            <p>&copy; {datetime.now().year} Georgia State University. All rights reserved.</p>
-            <p>Generated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}</p>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; {datetime.now().year} Georgia State University. All rights reserved.</p>
+                    <p>Generated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}</p>
+                </div>
+                <div class="footer-links">
+                    <a href="analysis.html" class="footer-analysis-link">View Missing Syllabi Analysis</a>
+                </div>
+            </div>
         </div>
     </footer>
     
