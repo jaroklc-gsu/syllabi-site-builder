@@ -952,7 +952,9 @@ function initializeSite() {
                     <p>Generated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}</p>
                 </div>
                 <div class="footer-links">
+                    <!--
                     <a href="analysis.html" class="footer-analysis-link">View Missing Syllabi Analysis</a>
+                    -->
                 </div>
             </div>
         </div>

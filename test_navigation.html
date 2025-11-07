@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Test</title>
+    <style>
+        .nav-list {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            padding: 1rem;
+            background: #f0f0f0;
+        }
+        .nav-list a {
+            text-decoration: none;
+            color: #333;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .nav-list a:hover,
+        .nav-list a.active {
+            background-color: #3498db;
+            color: white;
+        }
+        .content {
+            padding: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <ul class="nav-list">
+            <li><a href="#all">All Syllabi</a></li>
+            <li><a href="#departments">Departments</a></li>
+            <li><a href="#colleges">Colleges</a></li>
+            <li><a href="#terms">Terms</a></li>
+            <li><a href="#instructors">Instructors</a></li>
+        </ul>
+    </nav>
+    
+    <div class="content">
+        <h1 id="currentSection">All Syllabi</h1>
+        <p id="status">Click a navigation link to test functionality</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-list a');
+            const currentSection = document.getElementById('currentSection');
+            const status = document.getElementById('status');
+            
+            console.log('Navigation links found:', navLinks.length);
+            
+            navLinks.forEach((link, index) => {
+                console.log(`Nav link ${index}:`, link.href, link.textContent);
+                
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Nav link clicked:', this.href, this.textContent);
+                    
+                    // Remove active class from all links
+                    navLinks.forEach(navLink => navLink.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Update content
+                    const section = this.textContent;
+                    currentSection.textContent = section;
+                    status.textContent = `You clicked: ${section}`;
+                    
+                    console.log('Navigation updated successfully');
+                });
+            });
+            
+            // Set initial active state
+            const allLink = document.querySelector('.nav-list a[href="#all"]');
+            if (allLink) {
+                allLink.classList.add('active');
+                console.log('Initial active link set');
+            }
+        });
+    </script>
+</body>
+</html> 

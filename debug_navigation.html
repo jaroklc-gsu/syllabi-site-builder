@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Navigation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .nav-list { list-style: none; display: flex; gap: 20px; padding: 0; }
+        .nav-list a { 
+            text-decoration: none; 
+            color: #333; 
+            padding: 10px 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px;
+            background: #f9f9f9;
+        }
+        .nav-list a:hover, .nav-list a.active { 
+            background: #3498db; 
+            color: white; 
+            border-color: #3498db;
+        }
+        .debug { 
+            background: #f0f0f0; 
+            padding: 15px; 
+            margin: 20px 0; 
+            border-radius: 4px; 
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>Navigation Debug Test</h1>
+    
+    <nav>
+        <ul class="nav-list">
+            <li><a href="#all">All Syllabi</a></li>
+            <li><a href="#departments">Departments</a></li>
+            <li><a href="#colleges">Colleges</a></li>
+            <li><a href="#terms">Terms</a></li>
+            <li><a href="#instructors">Instructors</a></li>
+        </ul>
+    </nav>
+    
+    <div class="debug" id="debug">
+        <strong>Debug Info:</strong><br>
+        Waiting for page load...
+    </div>
+    
+    <div id="content">
+        <h2>Current Section: <span id="currentSection">All Syllabi</span></h2>
+        <p>Click a navigation link above to test functionality.</p>
+    </div>
+
+    <script>
+        function log(message) {
+            const debug = document.getElementById('debug');
+            const timestamp = new Date().toLocaleTimeString();
+            debug.innerHTML += '<br>' + timestamp + ': ' + message;
+            console.log(message);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            log('DOM loaded');
+            
+            const navLinks = document.querySelectorAll('.nav-list a');
+            log('Found ' + navLinks.length + ' navigation links');
+            
+            navLinks.forEach((link, index) => {
+                log(`Link ${index}: ${link.textContent} -> ${link.href}`);
+                
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    log('Clicked: ' + this.textContent + ' (' + this.href + ')');
+                    
+                    // Remove active class from all links
+                    navLinks.forEach(navLink => {
+                        navLink.classList.remove('active');
+                        log('Removed active class from: ' + navLink.textContent);
+                    });
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    log('Added active class to: ' + this.textContent);
+                    
+                    // Update content
+                    const currentSection = document.getElementById('currentSection');
+                    currentSection.textContent = this.textContent;
+                    log('Updated section title to: ' + this.textContent);
+                    
+                    log('Navigation update complete');
+                });
+            });
+            
+            // Set initial active state
+            const allLink = document.querySelector('.nav-list a[href="#all"]');
+            if (allLink) {
+                allLink.classList.add('active');
+                log('Set initial active link: All Syllabi');
+            } else {
+                log('ERROR: Could not find "All Syllabi" link');
+            }
+            
+            log('Initialization complete');
+        });
+    </script>
+</body>
+</html> 

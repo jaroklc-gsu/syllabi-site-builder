@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Linking Test - GSU Syllabi Repository</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-link {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 15px;
+            background: #0071ce;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .test-link:hover {
+            background: #0056b3;
+        }
+        .example {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>Deep Linking Test for GSU Syllabi Repository</h1>
+    
+    <p>This page demonstrates the deep linking functionality that has been added to the syllabi site. You can now:</p>
+    
+    <ul>
+        <li><strong>Share filtered results</strong> - URLs with search terms and filters are preserved</li>
+        <li><strong>Bookmark specific searches</strong> - Save your favorite filter combinations</li>
+        <li><strong>Navigate with browser back/forward</strong> - State is maintained in the URL</li>
+        <li><strong>Reset all filters</strong> - Use the reset button to clear everything</li>
+    </ul>
+    
+    <h2>Test Links</h2>
+    
+    <p>Click these links to test the deep linking functionality:</p>
+    
+    <div class="example">
+        <h3>Search Examples:</h3>
+        <a href="dist/index.html?search=computer" class="test-link">Search for "computer"</a>
+        <a href="dist/index.html?search=biology" class="test-link">Search for "biology"</a>
+        <a href="dist/index.html?search=math" class="test-link">Search for "math"</a>
+    </div>
+    
+    <div class="example">
+        <h3>Filter Examples:</h3>
+        <a href="dist/index.html?term=202508" class="test-link">Fall 2025 only</a>
+        <a href="dist/index.html?department=CSC" class="test-link">Computer Science only</a>
+        <a href="dist/index.html?college=BU" class="test-link">Business College only</a>
+    </div>
+    
+    <div class="example">
+        <h3>Combined Examples:</h3>
+        <a href="dist/index.html?search=introduction&department=ENG" class="test-link">Introduction courses in English</a>
+        <a href="dist/index.html?term=202505&college=AS" class="test-link">Summer 2025 Arts & Sciences</a>
+        <a href="dist/index.html?search=calculus&department=MATH&term=202508" class="test-link">Calculus in Math dept, Fall 2025</a>
+    </div>
+    
+    <div class="example">
+        <h3>Reset Test:</h3>
+        <a href="dist/index.html" class="test-link">Clear all filters (home page)</a>
+    </div>
+    
+    <h2>How It Works</h2>
+    
+    <p>The deep linking system works by:</p>
+    
+    <ol>
+        <li><strong>URL Parameters:</strong> Search terms and filter values are stored in the URL as query parameters</li>
+        <li><strong>State Management:</strong> The JavaScript maintains an internal state object that syncs with the URL</li>
+        <li><strong>Automatic Loading:</strong> When the page loads, it reads the URL parameters and applies the filters</li>
+        <li><strong>Real-time Updates:</strong> As you type or change filters, the URL updates automatically</li>
+    </ol>
+    
+    <h2>URL Format</h2>
+    
+    <p>The URL format follows this pattern:</p>
+    
+    <code>index.html?search=term&term=code&department=code&college=code</code>
+    
+    <p>Where:</p>
+    <ul>
+        <li><code>search</code> - The search term (optional)</li>
+        <li><code>term</code> - Term code (e.g., "202508" for Fall 2025)</li>
+        <li><code>department</code> - Department code (e.g., "CSC" for Computer Science)</li>
+        <li><code>college</code> - College code (e.g., "BU" for Business)</li>
+    </ul>
+    
+    <h2>New Features Added</h2>
+    
+    <ul>
+        <li><strong>Reset Button:</strong> Clear all filters and search terms with one click</li>
+        <li><strong>Result Counter:</strong> Shows "Showing X of Y syllabi" to indicate filtered results</li>
+        <li><strong>URL State:</strong> All filters and search terms are preserved in the URL</li>
+        <li><strong>Deep Linking:</strong> Share specific filtered views with direct links</li>
+        <li><strong>Browser Navigation:</strong> Back/forward buttons work with filter state</li>
+    </ul>
+    
+    <p><a href="dist/index.html" class="test-link">← Back to the main syllabi site</a></p>
+</body>
+</html>

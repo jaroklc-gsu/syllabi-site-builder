@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.syllabi.sitebuilder</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-c</string>
+        <string>source ~/.zshrc && cd /Users/jklc/git/syllabi-site-builder && /usr/local/bin/aws s3 sync s3://shared-data-qa/cetl/ source/ --delete --profile 670593652955_GSU_Admin && /Users/jklc/anaconda3/bin/python static_site_generator.py && /Users/jklc/anaconda3/bin/python analysis_generator.py --output dist && /usr/local/bin/aws s3 sync dist/ s3://gsu-splash-dev/syllabi/ --delete --profile 670593652955_GSU_Admin</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>1200</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/jklc/git/syllabi-site-builder/syllabi-job.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/jklc/git/syllabi-site-builder/syllabi-job-error.log</string>
+    <key>WorkingDirectory</key>
+    <string>/Users/jklc/git/syllabi-site-builder</string>
+</dict>
+</plist>

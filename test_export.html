@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Functionality Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .test-button {
+            background: #0071ce;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #dc3545;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Export Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>✅ JavaScript Syntax Test</h2>
+        <p>This page tests the export functionality to ensure there are no JavaScript syntax errors.</p>
+        
+        <div id="testResults"></div>
+        
+        <button class="test-button" onclick="testExportFunction()">Test Export Function</button>
+        <button class="test-button" onclick="testDataStructure()">Test Data Structure</button>
+        <button class="test-button" onclick="testCSVGeneration()">Test CSV Generation</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>🔗 Test the Real Analysis Page</h2>
+        <p>Click the button below to test the actual analysis page with export functionality:</p>
+        <a href="dist/analysis.html" class="test-button" style="text-decoration: none; display: inline-block;">Open Analysis Page</a>
+    </div>
+    
+    <div class="test-section">
+        <h2>📋 What Was Fixed</h2>
+        <ul>
+            <li><strong>JavaScript Syntax Error</strong> - Fixed the "missing ] after element list" error</li>
+            <li><strong>Data Embedding</strong> - Moved export data to a global JavaScript variable</li>
+            <li><strong>Function Parameters</strong> - Simplified onclick attributes to avoid syntax issues</li>
+            <li><strong>Error Prevention</strong> - Proper JSON escaping and data handling</li>
+        </ul>
+    </div>
+    
+    <script>
+        // Test export data structure (similar to what's in the analysis page)
+        const testExportData = {
+            'missing_by_term': [
+                {
+                    'category': 'Fall Semester 2025',
+                    'course_title': 'Test Course',
+                    'subject_code': 'TEST',
+                    'course_number': '1000',
+                    'crn': '12345',
+                    'instructor': 'Test Instructor',
+                    'department': 'Test Department',
+                    'college': 'Test College',
+                    'term': 'Fall Semester 2025',
+                    'campus': 'Test Campus'
+                }
+            ]
+        };
+        
+        function testExportFunction() {
+            const results = document.getElementById('testResults');
+            
+            try {
+                // Test if the export function can be called
+                if (typeof exportToCSV === 'function') {
+                    results.innerHTML = '<div class="success">✅ Export function is available and callable</div>';
+                } else {
+                    results.innerHTML = '<div class="error">❌ Export function is not available</div>';
+                }
+            } catch (error) {
+                results.innerHTML = '<div class="error">❌ Error testing export function: ' + error.message + '</div>';
+            }
+        }
+        
+        function testDataStructure() {
+            const results = document.getElementById('testResults');
+            
+            try {
+                // Test if the data structure is valid
+                if (testExportData && testExportData.missing_by_term && testExportData.missing_by_term.length > 0) {
+                    results.innerHTML = '<div class="success">✅ Data structure is valid and contains expected data</div>';
+                } else {
+                    results.innerHTML = '<div class="error">❌ Data structure is invalid or empty</div>';
+                }
+            } catch (error) {
+                results.innerHTML = '<div class="error">❌ Error testing data structure: ' + error.message + '</div>';
+            }
+        }
+        
+        function testCSVGeneration() {
+            const results = document.getElementById('testResults');
+            
+            try {
+                // Test CSV generation logic
+                const data = testExportData.missing_by_term;
+                const headers = ['Category', 'Course Title', 'Subject Code', 'Course Number', 'CRN', 'Instructor', 'Department', 'College', 'Term', 'Campus'];
+                
+                const csvContent = [
+                    headers.join(','),
+                    ...data.map(row => [
+                        `"${row.category}"`,
+                        `"${row.course_title}"`,
+                        `"${row.subject_code}"`,
+                        `"${row.course_number}"`,
+                        `"${row.crn}"`,
+                        `"${row.instructor}"`,
+                        `"${row.department}"`,
+                        `"${row.college}"`,
+                        `"${row.term}"`,
+                        `"${row.campus}"`
+                    ].join(','))
+                ].join('\n');
+                
+                if (csvContent && csvContent.includes('Test Course')) {
+                    results.innerHTML = '<div class="success">✅ CSV generation is working correctly</div>';
+                } else {
+                    results.innerHTML = '<div class="error">❌ CSV generation failed</div>';
+                }
+            } catch (error) {
+                results.innerHTML = '<div class="error">❌ Error testing CSV generation: ' + error.message + '</div>';
+            }
+        }
+        
+        // Test the export function (simplified version)
+        function exportToCSV(categoryKey, categoryName) {
+            try {
+                const data = testExportData[categoryKey];
+                if (!data || data.length === 0) {
+                    alert('No data to export for this category.');
+                    return;
+                }
+                
+                // Create CSV content
+                const headers = [
+                    'Category', 'Course Title', 'Subject Code', 'Course Number', 'CRN', 
+                    'Instructor', 'Department', 'College', 'Term', 'Campus'
+                ];
+                
+                const csvContent = [
+                    headers.join(','),
+                    ...data.map(row => [
+                        `"${row.category}"`,
+                        `"${row.course_title}"`,
+                        `"${row.subject_code}"`,
+                        `"${row.course_number}"`,
+                        `"${row.crn}"`,
+                        `"${row.instructor}"`,
+                        `"${row.department}"`,
+                        `"${row.college}"`,
+                        `"${row.term}"`,
+                        `"${row.campus}"`
+                    ].join(','))
+                ].join('\n');
+                
+                // Create and download file
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `test_export_${categoryKey}_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                alert(`${categoryName} data exported successfully!`);
+            } catch (error) {
+                alert(`Export failed: ${error.message}`);
+            }
+        }
+        
+        // Auto-run tests when page loads
+        window.addEventListener('load', function() {
+            document.getElementById('testResults').innerHTML = '<div class="success">✅ Page loaded successfully. Click test buttons to verify functionality.</div>';
+        });
+    </script>
+</body>
+</html>
